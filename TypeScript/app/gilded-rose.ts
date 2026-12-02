@@ -10,6 +10,18 @@ export class Item {
   }
 }
 
+const AGED_BRIE = 'Aged Brie';
+const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
+const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+
+const MIN_QUALITY = 0;
+const MAX_QUALITY = 50;
+const QUALITY_CHANGE = 1;
+const SELL_IN_CHANGE = 1;
+
+const BACKSTAGE_DOUBLE_BONUS_THRESHOLD = 11;
+const BACKSTAGE_TRIPLE_BONUS_THRESHOLD = 6;
+
 export class GildedRose {
   items: Array<Item>;
 
@@ -17,53 +29,80 @@ export class GildedRose {
     this.items = items;
   }
 
-  updateQuality() {
-    for (let i = 0; i < this.items.length; i++) {
-      if (this.items[i].name != 'Aged Brie' && this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-        if (this.items[i].quality > 0) {
-          if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-            this.items[i].quality = this.items[i].quality - 1
-          }
-        }
-      } else {
-        if (this.items[i].quality < 50) {
-          this.items[i].quality = this.items[i].quality + 1
-          if (this.items[i].name == 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].sellIn < 11) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-            if (this.items[i].sellIn < 6) {
-              if (this.items[i].quality < 50) {
-                this.items[i].quality = this.items[i].quality + 1
-              }
-            }
-          }
-        }
-      }
-      if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-        this.items[i].sellIn = this.items[i].sellIn - 1;
-      }
-      if (this.items[i].sellIn < 0) {
-        if (this.items[i].name != 'Aged Brie') {
-          if (this.items[i].name != 'Backstage passes to a TAFKAL80ETC concert') {
-            if (this.items[i].quality > 0) {
-              if (this.items[i].name != 'Sulfuras, Hand of Ragnaros') {
-                this.items[i].quality = this.items[i].quality - 1
-              }
-            }
-          } else {
-            this.items[i].quality = this.items[i].quality - this.items[i].quality
-          }
-        } else {
-          if (this.items[i].quality < 50) {
-            this.items[i].quality = this.items[i].quality + 1
-          }
-        }
-      }
+  updateQuality(): Array<Item> {
+    for (const item of this.items) {
+      this.updateItem(item);
     }
 
     return this.items;
+  }
+
+  private updateItem(item: Item): void {
+    if (GildedRose.isSulfuras(item)) {
+      return;
+    }
+
+    this.updateQualityBeforeSellByDate(item);
+    item.sellIn = item.sellIn - SELL_IN_CHANGE;
+
+    if (item.sellIn < 0) {
+      this.updateQualityAfterSellByDate(item);
+    }
+  }
+
+  private updateQualityBeforeSellByDate(item: Item): void {
+    if (GildedRose.isAgedBrie(item)) {
+      GildedRose.increaseQuality(item);
+    } else if (GildedRose.isBackstagePass(item)) {
+      this.increaseQualityForBackstagePass(item);
+    } else {
+      GildedRose.decreaseQuality(item);
+    }
+  }
+
+  private increaseQualityForBackstagePass(item: Item): void {
+    GildedRose.increaseQuality(item);
+
+    if (item.sellIn < BACKSTAGE_DOUBLE_BONUS_THRESHOLD) {
+      GildedRose.increaseQuality(item);
+    }
+
+    if (item.sellIn < BACKSTAGE_TRIPLE_BONUS_THRESHOLD) {
+      GildedRose.increaseQuality(item);
+    }
+  }
+
+  private updateQualityAfterSellByDate(item: Item): void {
+    if (GildedRose.isAgedBrie(item)) {
+      GildedRose.increaseQuality(item);
+    } else if (GildedRose.isBackstagePass(item)) {
+      item.quality = MIN_QUALITY;
+    } else {
+      GildedRose.decreaseQuality(item);
+    }
+  }
+
+  private static increaseQuality(item: Item): void {
+    if (item.quality < MAX_QUALITY) {
+      item.quality = item.quality + QUALITY_CHANGE;
+    }
+  }
+
+  private static decreaseQuality(item: Item): void {
+    if (item.quality > MIN_QUALITY) {
+      item.quality = item.quality - QUALITY_CHANGE;
+    }
+  }
+
+  private static isAgedBrie(item: Item): boolean {
+    return item.name === AGED_BRIE;
+  }
+
+  private static isBackstagePass(item: Item): boolean {
+    return item.name === BACKSTAGE_PASSES;
+  }
+
+  private static isSulfuras(item: Item): boolean {
+    return item.name === SULFURAS;
   }
 }
