@@ -12,6 +12,8 @@ final class GildedRose
 
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 
+    private const CONJURED_PREFIX = 'Conjured';
+
     private const MIN_QUALITY = 0;
 
     private const MAX_QUALITY = 50;
@@ -19,6 +21,8 @@ final class GildedRose
     private const QUALITY_CHANGE = 1;
 
     private const SELL_IN_CHANGE = 1;
+
+    private const CONJURED_DEGRADATION_MULTIPLIER = 2;
 
     private const BACKSTAGE_DOUBLE_BONUS_THRESHOLD = 11;
 
@@ -60,7 +64,7 @@ final class GildedRose
         } elseif (self::isBackstagePass($item)) {
             $this->increaseQualityForBackstagePass($item);
         } else {
-            self::decreaseQuality($item);
+            self::decreaseQualityForNormalOrConjuredItem($item);
         }
     }
 
@@ -84,7 +88,7 @@ final class GildedRose
         } elseif (self::isBackstagePass($item)) {
             $item->quality = self::MIN_QUALITY;
         } else {
-            self::decreaseQuality($item);
+            self::decreaseQualityForNormalOrConjuredItem($item);
         }
     }
 
@@ -95,10 +99,19 @@ final class GildedRose
         }
     }
 
-    private static function decreaseQuality(Item $item): void
+    private static function decreaseQualityForNormalOrConjuredItem(Item $item): void
+    {
+        $qualityDecrease = self::isConjured($item)
+            ? self::QUALITY_CHANGE * self::CONJURED_DEGRADATION_MULTIPLIER
+            : self::QUALITY_CHANGE;
+
+        self::decreaseQuality($item, $qualityDecrease);
+    }
+
+    private static function decreaseQuality(Item $item, int $amount): void
     {
         if ($item->quality > self::MIN_QUALITY) {
-            $item->quality = $item->quality - self::QUALITY_CHANGE;
+            $item->quality = max(self::MIN_QUALITY, $item->quality - $amount);
         }
     }
 
@@ -115,5 +128,10 @@ final class GildedRose
     private static function isSulfuras(Item $item): bool
     {
         return $item->name === self::SULFURAS;
+    }
+
+    private static function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, self::CONJURED_PREFIX);
     }
 }
