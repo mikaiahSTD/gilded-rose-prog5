@@ -216,25 +216,60 @@ class GildedRoseTest extends TestCase
         $this->assertItem($item, self::BACKSTAGE_PASSES, -1, 0);
     }
 
-    public function testConjuredItemCurrentlyDegradesLikeNormalItemBeforeSellByDate(): void
+    public function testConjuredItemLosesTwoQualityPerDayBeforeSellByDate(): void
     {
         $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 3, 6, 1);
 
-        $this->assertItem($item, self::CONJURED_ITEM, 2, 5);
+        $this->assertItem($item, self::CONJURED_ITEM, 2, 4);
     }
 
-    public function testConjuredItemCurrentlyDegradesLikeNormalItemOnExpiryDay(): void
+    public function testConjuredItemLosesFourQualityOnExpiryDay(): void
     {
         $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 0, 6, 1);
 
-        $this->assertItem($item, self::CONJURED_ITEM, -1, 4);
+        $this->assertItem($item, self::CONJURED_ITEM, -1, 2);
     }
 
-    public function testConjuredItemQualityNeverDropsBelowZero(): void
+    public function testConjuredItemLosesFourQualityPerDayAfterSellByDate(): void
     {
-        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 3, 0, 1);
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, -1, 10, 1);
+
+        $this->assertItem($item, self::CONJURED_ITEM, -2, 6);
+    }
+
+    public function testConjuredItemQualityNeverDropsBelowZeroBeforeSellByDate(): void
+    {
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 3, 1, 1);
 
         $this->assertItem($item, self::CONJURED_ITEM, 2, 0);
+    }
+
+    public function testConjuredItemQualityNeverDropsBelowZeroOnExpiryDay(): void
+    {
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 0, 3, 1);
+
+        $this->assertItem($item, self::CONJURED_ITEM, -1, 0);
+    }
+
+    public function testConjuredItemQualityNeverDropsBelowZeroAfterSellByDate(): void
+    {
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, -1, 1, 1);
+
+        $this->assertItem($item, self::CONJURED_ITEM, -2, 0);
+    }
+
+    public function testConjuredItemDegradesAcrossSeveralDaysIncludingSellByDate(): void
+    {
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 2, 10, 4);
+
+        $this->assertItem($item, self::CONJURED_ITEM, -2, 0);
+    }
+
+    public function testConjuredItemQualityAtFiftyStillDecreases(): void
+    {
+        $item = $this->itemAfterUpdates(self::CONJURED_ITEM, 10, 50, 1);
+
+        $this->assertItem($item, self::CONJURED_ITEM, 9, 48);
     }
 
     public function testUpdatesEveryItemIndependently(): void
@@ -254,7 +289,7 @@ class GildedRoseTest extends TestCase
         $this->assertItem($items[1], self::AGED_BRIE, 1, 1);
         $this->assertItem($items[2], self::SULFURAS, 0, 80);
         $this->assertItem($items[3], self::BACKSTAGE_PASSES, 14, 21);
-        $this->assertItem($items[4], self::CONJURED_ITEM, 2, 5);
+        $this->assertItem($items[4], self::CONJURED_ITEM, 2, 4);
     }
 
     public function testEmptyInventoryDoesNotFail(): void
