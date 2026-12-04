@@ -201,22 +201,52 @@ describe('Gilded Rose', () => {
   });
 
   describe('conjured items', () => {
-    it('currently degrade like normal items before the sell-by date', () => {
+    it('lose two quality per day before the sell-by date', () => {
       const item = itemAfterUpdates(CONJURED_ITEM, 3, 6, 1);
 
-      expectItem(item, CONJURED_ITEM, 2, 5);
+      expectItem(item, CONJURED_ITEM, 2, 4);
     });
 
-    it('currently degrade like normal items on the expiry day', () => {
+    it('lose four quality on the expiry day', () => {
       const item = itemAfterUpdates(CONJURED_ITEM, 0, 6, 1);
 
-      expectItem(item, CONJURED_ITEM, -1, 4);
+      expectItem(item, CONJURED_ITEM, -1, 2);
     });
 
-    it('never drop quality below zero', () => {
-      const item = itemAfterUpdates(CONJURED_ITEM, 3, 0, 1);
+    it('lose four quality per day after the sell-by date', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, -1, 10, 1);
+
+      expectItem(item, CONJURED_ITEM, -2, 6);
+    });
+
+    it('never drop quality below zero before the sell-by date', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, 3, 1, 1);
 
       expectItem(item, CONJURED_ITEM, 2, 0);
+    });
+
+    it('never drop quality below zero on the expiry day', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, 0, 3, 1);
+
+      expectItem(item, CONJURED_ITEM, -1, 0);
+    });
+
+    it('never drop quality below zero after the sell-by date', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, -1, 1, 1);
+
+      expectItem(item, CONJURED_ITEM, -2, 0);
+    });
+
+    it('degrade across several days including the sell-by date', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, 2, 10, 4);
+
+      expectItem(item, CONJURED_ITEM, -2, 0);
+    });
+
+    it('still decrease quality when starting at fifty', () => {
+      const item = itemAfterUpdates(CONJURED_ITEM, 10, 50, 1);
+
+      expectItem(item, CONJURED_ITEM, 9, 48);
     });
   });
 
@@ -236,7 +266,7 @@ describe('Gilded Rose', () => {
       expectItem(items[1], AGED_BRIE, 1, 1);
       expectItem(items[2], SULFURAS, 0, 80);
       expectItem(items[3], BACKSTAGE_PASSES, 14, 21);
-      expectItem(items[4], CONJURED_ITEM, 2, 5);
+      expectItem(items[4], CONJURED_ITEM, 2, 4);
     });
 
     it('does not fail on an empty inventory', () => {
