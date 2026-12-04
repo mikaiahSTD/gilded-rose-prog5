@@ -4,11 +4,13 @@ class GildedRose {
     private static final String AGED_BRIE = "Aged Brie";
     private static final String BACKSTAGE_PASSES = "Backstage passes to a TAFKAL80ETC concert";
     private static final String SULFURAS = "Sulfuras, Hand of Ragnaros";
+    private static final String CONJURED_PREFIX = "Conjured";
 
     private static final int MIN_QUALITY = 0;
     private static final int MAX_QUALITY = 50;
     private static final int QUALITY_CHANGE = 1;
     private static final int SELL_IN_CHANGE = 1;
+    private static final int CONJURED_DEGRADATION_MULTIPLIER = 2;
 
     private static final int BACKSTAGE_DOUBLE_BONUS_THRESHOLD = 11;
     private static final int BACKSTAGE_TRIPLE_BONUS_THRESHOLD = 6;
@@ -44,7 +46,7 @@ class GildedRose {
         } else if (isBackstagePass(item)) {
             increaseQualityForBackstagePass(item);
         } else {
-            decreaseQuality(item);
+            decreaseQualityForNormalOrConjuredItem(item);
         }
     }
 
@@ -66,7 +68,7 @@ class GildedRose {
         } else if (isBackstagePass(item)) {
             item.quality = MIN_QUALITY;
         } else {
-            decreaseQuality(item);
+            decreaseQualityForNormalOrConjuredItem(item);
         }
     }
 
@@ -76,9 +78,17 @@ class GildedRose {
         }
     }
 
-    private static void decreaseQuality(Item item) {
+    private static void decreaseQualityForNormalOrConjuredItem(Item item) {
+        int qualityDecrease = isConjured(item)
+                ? QUALITY_CHANGE * CONJURED_DEGRADATION_MULTIPLIER
+                : QUALITY_CHANGE;
+
+        decreaseQuality(item, qualityDecrease);
+    }
+
+    private static void decreaseQuality(Item item, int amount) {
         if (item.quality > MIN_QUALITY) {
-            item.quality = item.quality - QUALITY_CHANGE;
+            item.quality = Math.max(MIN_QUALITY, item.quality - amount);
         }
     }
 
@@ -92,5 +102,9 @@ class GildedRose {
 
     private static boolean isSulfuras(Item item) {
         return item.name.equals(SULFURAS);
+    }
+
+    private static boolean isConjured(Item item) {
+        return item.name.startsWith(CONJURED_PREFIX);
     }
 }

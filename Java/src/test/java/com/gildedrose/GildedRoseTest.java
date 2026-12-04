@@ -245,24 +245,59 @@ class GildedRoseTest {
     class ConjuredItems {
 
         @Test
-        void currentlyDegradeLikeNormalItemsBeforeTheSellByDate() {
+        void loseTwoQualityPerDayBeforeTheSellByDate() {
             Item item = itemAfterUpdates(CONJURED_ITEM, 3, 6, 1);
 
-            assertItem(item, CONJURED_ITEM, 2, 5);
+            assertItem(item, CONJURED_ITEM, 2, 4);
         }
 
         @Test
-        void currentlyDegradeLikeNormalItemsOnTheExpiryDay() {
+        void loseFourQualityOnTheExpiryDay() {
             Item item = itemAfterUpdates(CONJURED_ITEM, 0, 6, 1);
 
-            assertItem(item, CONJURED_ITEM, -1, 4);
+            assertItem(item, CONJURED_ITEM, -1, 2);
         }
 
         @Test
-        void qualityNeverDropsBelowZero() {
-            Item item = itemAfterUpdates(CONJURED_ITEM, 3, 0, 1);
+        void loseFourQualityPerDayAfterTheSellByDate() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, -1, 10, 1);
+
+            assertItem(item, CONJURED_ITEM, -2, 6);
+        }
+
+        @Test
+        void qualityNeverDropsBelowZeroBeforeTheSellByDate() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, 3, 2, 1);
 
             assertItem(item, CONJURED_ITEM, 2, 0);
+        }
+
+        @Test
+        void qualityNeverDropsBelowZeroOnTheExpiryDay() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, 0, 3, 1);
+
+            assertItem(item, CONJURED_ITEM, -1, 0);
+        }
+
+        @Test
+        void qualityNeverDropsBelowZeroAfterTheSellByDate() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, -1, 2, 1);
+
+            assertItem(item, CONJURED_ITEM, -2, 0);
+        }
+
+        @Test
+        void degradeAcrossSeveralDaysIncludingTheSellByDate() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, 2, 10, 4);
+
+            assertItem(item, CONJURED_ITEM, -2, 0);
+        }
+
+        @Test
+        void qualityAtFiftyStillDecreases() {
+            Item item = itemAfterUpdates(CONJURED_ITEM, 10, 50, 1);
+
+            assertItem(item, CONJURED_ITEM, 9, 48);
         }
     }
 
@@ -285,7 +320,7 @@ class GildedRoseTest {
             assertItem(items[1], AGED_BRIE, 1, 1);
             assertItem(items[2], SULFURAS, 0, 80);
             assertItem(items[3], BACKSTAGE_PASSES, 14, 21);
-            assertItem(items[4], CONJURED_ITEM, 2, 5);
+            assertItem(items[4], CONJURED_ITEM, 2, 4);
         }
 
         @Test
